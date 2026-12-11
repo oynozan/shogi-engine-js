@@ -6,6 +6,7 @@ class App {
         this.view = new BoardView(this.canvas);
 
         this.game = new Game();
+        this.engine = new Engine(this.game);
         this.selection = null; // { from: square } or { drop: type }
         this.targets = []; // legal moves of the selected piece
         this.promotionMoves = []; // the promote and keep moves while the dialog is open
@@ -23,7 +24,7 @@ class App {
     }
 
     onPointerDown(event) {
-        if (this.game.result) {
+        if (this.game.result || this.game.position.sideToMove === ENGINE_SIDE) {
             return;
         }
 
@@ -97,6 +98,15 @@ class App {
     play(move) {
         this.game.play(move);
         this.select(null);
+
+        if (!this.game.result && this.game.position.sideToMove === ENGINE_SIDE) {
+            setTimeout(() => this.playEngineMove(), 100);
+        }
+    }
+
+    playEngineMove() {
+        this.play(this.engine.bestMove());
+        this.render();
     }
 
     askPromotion(moves) {
